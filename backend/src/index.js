@@ -41,6 +41,21 @@ async function initDatabase() {
   `);
 }
 
+// Make sure the table exists before handling requests. On a normal
+// server this runs once at startup; on serverless (Vercel) it runs
+// once per cold start.
+let dbReady = null;
+app.use(async (req, res, next) => {
+  try {
+    if (!dbReady) dbReady = initDatabase();
+    await dbReady;
+    next();
+  } catch (err) {
+    dbReady = null;
+    next(err);
+  }
+});
+
 // ---- validation helpers ----
 function validateTask(body) {
   const errors = [];
@@ -175,13 +190,19 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: "Internal server error" });
 });
 
-initDatabase()
-  .then(() => {
-    app.listen(PORT, () => {
-      console.log(`Backend API running on http://localhost:${PORT}`);
+// Run as a normal server locally / on a VPS, or export the app for
+// serverless hosting (Vercel) where there is no long-running process.
+if (require.main === module) {
+  initDatabase()
+    .then(() => {
+      app.listen(PORT, () => {
+        console.log(`Backend API running on http://localhost:${PORT}`);
+      });
+    })
+    .catch((err) => {
+      console.error("Could not connect to MySQL / create table:", err.message);
+      process.exit(1);
     });
-  })
-  .catch((err) => {
-    console.error("Could not connect to MySQL / create table:", err.message);
-    process.exit(1);
-  });
+}
+
+module.exports = app;
