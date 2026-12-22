@@ -1,0 +1,1 @@
+{"dependencies":{"cors":"^2.8.5","dotenv":"^16.4.5","express":"^4.19.2","mysql2":"^3.11.0"},"description":"Express.js + MySQL CRUD API (test app)","main":"src/index.js","name":"test-crud-backend","private":true,"scripts":{"dev":"node --watch src/index.js","start":"node src/index.js"},"version":"1.0.0"}

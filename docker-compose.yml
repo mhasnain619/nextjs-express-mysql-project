@@ -1,0 +1,20 @@
+# MySQL 8 for local development:  docker compose up -d
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: test-crud-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: test_crud
+      MYSQL_USER: crud_user
+      MYSQL_PASSWORD: crud_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - test-crud-mysql-data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    command: --default-authentication-plugin=mysql_native_password
+
+volumes:
+  test-crud-mysql-data:
